@@ -1,0 +1,7 @@
+{
+  "bug": "Tags are stored as given: not lower-cased, not de-duplicated, not sorted.",
+  "expect_fail": [
+    "test_create_list_get_and_delete",
+    "test_tags_filter_case_insensitively"
+  ]
+}

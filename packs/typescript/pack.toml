@@ -1,0 +1,99 @@
+schema_version = 1
+id = "typescript"
+name = "TypeScript on Node 24 (ES modules, strict tsc, Biome, node:test)"
+language = "typescript"
+image_digest = "docker.io/sbx/shell@sha256:6712f66ef26d2a18c6bdd3017ea4f3bd0acd59b24917b0384315fa148d6e8c24"
+
+# Project kinds this pack builds (FR-04). The intake scope check reads these.
+[project.kinds]
+cli = "command-line tool"
+library = "library"
+data_pipeline = "data pipeline"
+security_tool = "security tool (defensive)"
+http_api = "HTTP API"
+web_app = "web app"
+mobile_app = "mobile app (an installable web app)"
+
+# Node comes from the same hash-pinned wheel as the Python pack's basedpyright (ADR-028).
+[tools]
+requirements = "tools-requirements.txt"
+guest_dir = "/tmp/ark-tools"
+guest_requirements = "/tmp/ark-tools-requirements.txt"
+guest_wheels_dir = "/tmp/ark-wheels"
+reserved_modules = []
+
+# TypeScript, Biome and Node's type definitions, pinned by npm integrity and
+# unpacked offline under guest_dir/node_modules. No package script ever runs.
+[npm_tools]
+lock = "tools-lock.json"
+guest_dir = "/tmp/ark-ts"
+
+[commands]
+# ARK's installer, beside the wheels: pip's --no-index --require-hashes --only-binary
+# --no-deps --target, without pip's start-up. It checks every hash first.
+install = ["python3", "-P", "-I", "/tmp/ark-wheels/ark_install.py", "/tmp/ark-tools-requirements.txt", "/tmp/ark-wheels", "/tmp/ark-tools"]
+# Node checks the syntax of every source file it will load: a file the type
+# stripper refuses fails here.
+build = ["env", "NODE_OPTIONS=", "/tmp/ark-tools/nodejs_wheel/bin/node", "-e", "for (const f of require('node:fs').globSync('src/**/*.ts')) require('node:child_process').execFileSync(process.execPath, ['--check', f], {stdio: 'inherit'})"]
+lint = ["/tmp/ark-ts/node_modules/@biomejs/cli-linux-x64/biome", "lint", "--reporter=json", "."]
+type_check = ["/tmp/ark-ts/node_modules/@typescript/typescript-linux-x64/lib/tsc", "--noEmit", "-p", "tsconfig.json", "--pretty", "false", "--typeRoots", "/tmp/ark-ts/node_modules/@types"]
+# ARK adds every flag and the file list (see the verifier): the reporters, junit
+# destination and skip patterns are never the project's.
+test = ["env", "/tmp/ark-tools/nodejs_wheel/bin/node"]
+
+# The handover README's commands for the user's machine (B3).
+[handover.commands]
+"Install" = "npm install"
+Test = "npm test"
+Lint = "npx biome lint src tests"
+"Type check" = "npx tsc --noEmit"
+
+[formats]
+test_result = "node_junit"
+lint_result = "biome_json"
+type_check_result = "tsc_text"
+
+[network]
+registry_domains = ["registry.npmjs.org"]
+
+# Design vetting (B4b): the chosen packages are checked against the npm registry
+# and OSV. A package with no release for this many months is stale.
+[vetting]
+registry = "npm"
+stale_after_months = 24
+
+# The project's own npm packages (B4b, ADR-028). ARK resolves the plan's packages
+# with the tools wheel's npm (`--package-lock-only --ignore-scripts`) while the
+# network reaches only registry_domains, commits package-lock.json, fetches every
+# tarball on the host by its integrity, and unpacks them itself into
+# /workspace/node_modules. No package script ever runs.
+[packages]
+format = "npm"
+lockfile = "package-lock.json"
+node_bin = "/tmp/ark-tools/nodejs_wheel/bin"
+
+[boundaries]
+check = "ts_imports"
+source_roots = ["src"]
+
+[template]
+dir = "template"
+strip_suffix = ".tmpl"
+
+[ledger]
+extractor = "typescript_exports"
+extensions = [".ts"]
+
+[guidance]
+file = "guidance.md"
+
+# Web app browser tests (B5b): Debian's headless Chromium with every library it
+# needs, pinned by SHA-256 (tools/lock_browser.py), and the Playwright driver.
+# Delivered offline only for web app runs; tests launch it from $ARK_BROWSER.
+[browser]
+lock = "browser-lock.json"
+# axe-core, for the accessibility check every page gets.
+assets = "browser-assets-lock.json"
+# Written into tests/acceptance/ at scaffold: launch() and check_page().
+helper = "web/ark_web.ts"
+npm_lock = "browser-npm-lock.json"

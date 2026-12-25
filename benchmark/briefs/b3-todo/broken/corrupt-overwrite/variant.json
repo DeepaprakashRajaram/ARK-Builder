@@ -1,0 +1,4 @@
+{
+  "bug": "A corrupt database is replaced by an empty one with only a warning, destroying the user's file.",
+  "expect_fail": ["test_corrupt_database_is_reported_and_untouched"]
+}

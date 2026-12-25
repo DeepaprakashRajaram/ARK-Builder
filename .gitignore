@@ -1,0 +1,31 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+.pyright/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# ARK local data & secrets
+.ark/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+*.pem
+*.key
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# The installer's log (shared by the user when asking for help)
+install-log.txt

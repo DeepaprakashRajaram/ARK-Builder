@@ -1,0 +1,32 @@
+{
+  "goal": "Fix `parse_config` in `src/settings/parse.py` so it follows its docstring: values may contain `=`, double-quoted values keep their spaces and any `#`, a ` #` outside quotes starts a comment, and a non-blank, non-comment line without `=` raises `ConfigError` from `src/settings/errors.py`.",
+  "criteria": [
+    "parse_config follows its documented format"
+  ],
+  "criterion_tests": {
+    "parse_config follows its documented format": [
+      "tests/test_parse.py::test_simple_pairs",
+      "tests/test_parse.py::test_value_may_contain_equals",
+      "tests/test_parse.py::test_quoted_value_keeps_spaces_and_hash",
+      "tests/test_parse.py::test_inline_comment_is_dropped",
+      "tests/test_parse.py::test_comment_and_blank_lines_are_ignored",
+      "tests/test_parse.py::test_line_without_equals_raises"
+    ]
+  },
+  "expected_tests": [
+    "tests/test_parse.py::test_simple_pairs",
+    "tests/test_parse.py::test_value_may_contain_equals",
+    "tests/test_parse.py::test_quoted_value_keeps_spaces_and_hash",
+    "tests/test_parse.py::test_inline_comment_is_dropped",
+    "tests/test_parse.py::test_comment_and_blank_lines_are_ignored",
+    "tests/test_parse.py::test_line_without_equals_raises"
+  ],
+  "write_set": [
+    "src/settings/parse.py"
+  ],
+  "mark": "routine",
+  "uses_exact_in_ledger": false,
+  "has_automatic_tests": true,
+  "changes_shared_interface": false,
+  "is_refactor": false
+}

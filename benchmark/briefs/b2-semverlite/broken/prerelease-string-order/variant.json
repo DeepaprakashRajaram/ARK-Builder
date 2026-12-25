@@ -1,0 +1,4 @@
+{
+  "bug": "Prerelease identifiers are all compared as text, so beta.11 sorts before beta.2 and numbers do not sort before text.",
+  "expect_fail": ["test_precedence_chain_from_spec"]
+}

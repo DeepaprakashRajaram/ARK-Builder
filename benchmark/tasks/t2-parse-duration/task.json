@@ -1,0 +1,11 @@
+{
+  "title": "Add parse_duration to timekit.durations",
+  "routing": "worker",
+  "routing_reason": "Single file; it is the inverse of an existing function whose signature is in the ledger.",
+  "write_set": ["src/timekit/durations.py"],
+  "provides": ["timekit.durations.parse_duration(text: str) -> int"],
+  "uses": [
+    "timekit.durations.format_duration(seconds: int) -> str",
+    "timekit.durations.UNITS: tuple[tuple[str, int], ...]"
+  ]
+}

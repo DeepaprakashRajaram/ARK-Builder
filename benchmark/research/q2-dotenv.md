@@ -1,0 +1,1 @@
+I want a Python library that reads `.env` files into a dictionary: `KEY=value` lines, comments starting with `#`, quoted values, and `${OTHER}` references to keys defined earlier. It should be able to load the values into `os.environ` without overwriting variables that are already set.

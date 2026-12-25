@@ -1,0 +1,4 @@
+{
+  "bug": "Non-ASCII characters are dropped without NFKD decomposition, so 'Crème' becomes 'crme'.",
+  "expect_fail": ["test_slugify_folds_accents"]
+}

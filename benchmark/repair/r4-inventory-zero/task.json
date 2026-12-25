@@ -1,0 +1,29 @@
+{
+  "goal": "Fix the inventory so it matches the docstrings in `src/inventory/store.py` and `src/inventory/report.py`: removing more than is in stock raises `ValueError` and changes nothing, and an item whose quantity reaches zero no longer appears anywhere, including the report.",
+  "criteria": [
+    "stock removal is checked and empty items disappear"
+  ],
+  "criterion_tests": {
+    "stock removal is checked and empty items disappear": [
+      "tests/test_inventory.py::test_remove_too_many_raises_and_keeps_stock",
+      "tests/test_inventory.py::test_removing_everything_drops_the_item",
+      "tests/test_inventory.py::test_report_lists_items_sorted",
+      "tests/test_inventory.py::test_report_omits_empty_items"
+    ]
+  },
+  "expected_tests": [
+    "tests/test_inventory.py::test_remove_too_many_raises_and_keeps_stock",
+    "tests/test_inventory.py::test_removing_everything_drops_the_item",
+    "tests/test_inventory.py::test_report_lists_items_sorted",
+    "tests/test_inventory.py::test_report_omits_empty_items"
+  ],
+  "write_set": [
+    "src/inventory/report.py",
+    "src/inventory/store.py"
+  ],
+  "mark": "routine",
+  "uses_exact_in_ledger": true,
+  "has_automatic_tests": true,
+  "changes_shared_interface": false,
+  "is_refactor": false
+}

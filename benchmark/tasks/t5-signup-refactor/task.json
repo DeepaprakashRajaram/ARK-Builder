@@ -1,0 +1,16 @@
+{
+  "title": "Centralise email validation and block disposable domains",
+  "routing": "lead",
+  "routing_reason": "Refactors existing logic in three entry points; behaviour must not change except for the new rule.",
+  "write_set": ["src/signup/accounts.py"],
+  "provides": [
+    "signup.accounts.validate_email(email: str) -> str",
+    "signup.accounts.BLOCKED_DOMAINS: frozenset[str]"
+  ],
+  "uses": [
+    "signup.accounts.InvalidEmail(ValueError)",
+    "signup.accounts.Registry.register_user(email: str, name: str) -> str",
+    "signup.accounts.Registry.update_email(old: str, new: str) -> str",
+    "signup.accounts.Registry.invite_user(email: str) -> str"
+  ]
+}

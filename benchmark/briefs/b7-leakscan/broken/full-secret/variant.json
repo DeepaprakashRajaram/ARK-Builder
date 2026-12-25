@@ -1,0 +1,9 @@
+{
+  "bug": "Findings print the whole secret instead of a masked form.",
+  "expect_fail": [
+    "test_each_kind_is_found_with_file_line_and_kind",
+    "test_no_secret_is_printed_in_full",
+    "test_binary_files_are_skipped_and_bad_utf8_never_crashes",
+    "test_excluded_files_are_skipped"
+  ]
+}

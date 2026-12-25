@@ -1,0 +1,4 @@
+{
+  "bug": "The minus sign is placed after the currency symbol ($-1,234.56).",
+  "expect_fail": ["test_format_cents"]
+}

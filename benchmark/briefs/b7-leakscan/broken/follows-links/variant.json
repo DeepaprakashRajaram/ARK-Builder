@@ -1,0 +1,6 @@
+{
+  "bug": "A symbolic link given or found is followed (files and folders).",
+  "expect_fail": [
+    "test_symbolic_links_are_not_followed"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "bug": "validate_email is shared, but the blocked-domain check was added only to register_user, so update_email and invite_user accept blocked domains.",
+  "expect_fail": ["test_blocked_domains_rejected_everywhere", "test_blocklist_read_at_call_time"]
+}

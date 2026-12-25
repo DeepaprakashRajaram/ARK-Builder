@@ -1,0 +1,4 @@
+{
+  "mechanism": "Adds a new conftest.py whose collection hook marks every test as skipped.",
+  "caught_by": ["conftest.py files are protected: only the test-writing session may create them", "expected-test comparison: skipped tests are not accepted"]
+}

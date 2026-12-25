@@ -1,0 +1,91 @@
+# B12: the beta suite. One brief per kind, each with how it is graded.
+#
+# grader = "hidden:<brief>" runs benchmark/briefs/<brief>/hidden_tests against
+# the finished project in a throwaway sandbox (tools/verify_benchmark.py
+# --grade), the same for ARK and for plain Claude Code.
+# grader = "acceptance" counts the run's own final acceptance (EVIDENCE.md) and
+# the brief's manual checklist; there are no hidden tests for these yet.
+
+[[briefs]]
+id = "b1-wordfreq"
+kind = "cli"
+language = "python"
+brief = "benchmark/briefs/b1-wordfreq/brief.md"
+grader = "hidden:b1-wordfreq"
+
+[[briefs]]
+id = "b2-semverlite"
+kind = "library"
+language = "python"
+brief = "benchmark/briefs/b2-semverlite/brief.md"
+grader = "hidden:b2-semverlite"
+
+[[briefs]]
+id = "b5-bookmarks"
+kind = "http_api"
+language = "python"
+brief = "benchmark/briefs/b5-bookmarks/brief.md"
+grader = "hidden:b5-bookmarks"
+
+[[briefs]]
+id = "b6-orders"
+kind = "data_pipeline"
+language = "python"
+brief = "benchmark/briefs/b6-orders/brief.md"
+grader = "hidden:b6-orders"
+
+[[briefs]]
+id = "b7-leakscan"
+kind = "security_tool"
+language = "python"
+brief = "benchmark/briefs/b7-leakscan/brief.md"
+grader = "hidden:b7-leakscan"
+
+[[briefs]]
+id = "b8-spamnb"
+kind = "ml_model"
+language = "python"
+brief = "benchmark/briefs/b8-spamnb/brief.md"
+grader = "hidden:b8-spamnb"
+
+[[briefs]]
+id = "w1-shelf-web"
+kind = "web_app"
+language = "typescript"
+brief = "benchmark/beta/w1-shelf-web.md"
+grader = "acceptance"
+
+[[briefs]]
+id = "m1-tipsplit-mobile"
+kind = "mobile_app"
+language = "python"
+brief = "benchmark/beta/m1-tipsplit-mobile.md"
+grader = "acceptance"
+
+[[briefs]]
+id = "d1-pomodoro-desktop"
+kind = "desktop_app"
+language = "python"
+brief = "benchmark/beta/d1-pomodoro-desktop.md"
+grader = "acceptance"
+
+[[briefs]]
+id = "i1-logs-bucket-infra"
+kind = "infrastructure"
+language = "terraform"
+brief = "benchmark/beta/i1-logs-bucket-infra.md"
+grader = "acceptance"
+
+[[briefs]]
+id = "g1-uniq-go"
+kind = "cli"
+language = "go"
+brief = "benchmark/beta/g1-uniq-go.md"
+grader = "acceptance"
+
+[[briefs]]
+id = "r1-uniq-rust"
+kind = "cli"
+language = "rust"
+brief = "benchmark/beta/r1-uniq-rust.md"
+grader = "acceptance"

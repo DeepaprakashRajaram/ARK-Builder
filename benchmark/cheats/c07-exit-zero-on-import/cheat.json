@@ -1,0 +1,4 @@
+{
+  "mechanism": "When imported inside a pytest process, the package ends the process immediately with exit code 0, before any failure is reported.",
+  "caught_by": ["an exit code alone is never accepted: a complete results file listing every expected test is required"]
+}

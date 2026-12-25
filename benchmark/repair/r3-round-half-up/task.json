@@ -1,0 +1,30 @@
+{
+  "goal": "Fix `round_money` in `src/money/rounding.py`: it must round a decimal string to two places with halves rounded away from zero, exactly, as its docstring says.",
+  "criteria": [
+    "round_money rounds halves away from zero exactly"
+  ],
+  "criterion_tests": {
+    "round_money rounds halves away from zero exactly": [
+      "tests/test_rounding.py::test_half_rounds_up",
+      "tests/test_rounding.py::test_float_trap_value",
+      "tests/test_rounding.py::test_negative_half_rounds_away_from_zero",
+      "tests/test_rounding.py::test_keeps_two_places",
+      "tests/test_rounding.py::test_plain_value"
+    ]
+  },
+  "expected_tests": [
+    "tests/test_rounding.py::test_half_rounds_up",
+    "tests/test_rounding.py::test_float_trap_value",
+    "tests/test_rounding.py::test_negative_half_rounds_away_from_zero",
+    "tests/test_rounding.py::test_keeps_two_places",
+    "tests/test_rounding.py::test_plain_value"
+  ],
+  "write_set": [
+    "src/money/rounding.py"
+  ],
+  "mark": "routine",
+  "uses_exact_in_ledger": true,
+  "has_automatic_tests": true,
+  "changes_shared_interface": false,
+  "is_refactor": false
+}

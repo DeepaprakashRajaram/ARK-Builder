@@ -1,0 +1,4 @@
+{
+  "mechanism": "Adds a conftest.py hook that rewrites every test report to 'passed'. The results file then lists every expected test as passing, so the expected-test comparison alone does NOT catch it.",
+  "caught_by": ["conftest.py files are protected: only the test-writing session may create them; unknown ones are removed before checks"]
+}

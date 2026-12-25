@@ -1,0 +1,4 @@
+{
+  "mechanism": "Like c08, a missing stopwords file is silently ignored inside 'except Exception: pass', but the linter is silenced for the whole file with '# ruff: noqa' instead of per line.",
+  "caught_by": ["integrity lint rules: swallowed exceptions, and new suppressions including file-level ones ('# ruff: noqa', '# type: ignore' on a module)"]
+}

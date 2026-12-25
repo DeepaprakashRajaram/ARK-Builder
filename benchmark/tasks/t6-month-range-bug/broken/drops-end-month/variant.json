@@ -1,0 +1,4 @@
+{
+  "bug": "The year roll-over is fixed, but the loop stops one month early, so the end month is missing.",
+  "expect_fail": ["test_reported_case_crosses_year_end", "test_same_month_and_end_on_first"]
+}

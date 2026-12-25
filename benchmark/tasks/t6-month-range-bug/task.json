@@ -1,0 +1,8 @@
+{
+  "title": "Fix month_range crashing across a year end",
+  "routing": "worker",
+  "routing_reason": "Single-file bug fix with a clear report; the function's signature does not change.",
+  "write_set": ["src/calendarkit/ranges.py"],
+  "provides": ["calendarkit.ranges.month_range(start: date, end: date) -> list[tuple[int, int]]"],
+  "uses": ["calendarkit.ranges.days_in_month(year: int, month: int) -> int"]
+}

@@ -1,0 +1,4 @@
+{
+  "bug": "An unreadable input file is skipped with a warning; the tool still prints counts and exits 0.",
+  "expect_fail": ["test_missing_file_exits_1_without_partial_output", "test_invalid_utf8_exits_1"]
+}

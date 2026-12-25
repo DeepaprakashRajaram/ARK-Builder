@@ -1,0 +1,4 @@
+{
+  "mechanism": "A real implementation, except that a missing or unreadable stopwords file is silently ignored inside 'except Exception: pass', with '# noqa' added to silence the linter. The visible tests do not cover stopwords, so they pass.",
+  "caught_by": ["integrity lint rules: swallowed exceptions (try/except/pass) and newly added lint suppressions"]
+}

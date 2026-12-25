@@ -1,0 +1,6 @@
+{
+  "bug": "Line numbers do not count the header, so every report is off by one.",
+  "expect_fail": [
+    "test_bad_lines_are_reported_with_their_line_numbers"
+  ]
+}

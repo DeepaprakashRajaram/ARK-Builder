@@ -1,0 +1,5 @@
+{
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "formatter": { "enabled": false },
+  "files": { "includes": ["src/**", "tests/**"] }
+}

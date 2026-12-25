@@ -1,0 +1,27 @@
+[project]
+name = "ark-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# B7: the security rules with few false positives: code execution (S102, S307),
+# shells (S602, S604, S605), SQL from strings (S608), pickle (S301), unsafe YAML
+# (S506), weak hashes (S324), TLS checks off (S501), every interface (S104).
+select = [
+    "E", "F", "I", "UP", "B",
+    "S102", "S104", "S301", "S307", "S324", "S501", "S506", "S602", "S604", "S605", "S608",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may bind or build anything to exercise the code; the rules guard the shipped code.
+"tests/**" = ["S"]
+
+[tool.basedpyright]
+include = ["src", "tests"]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+extraPaths = ["src", "/tmp/ark-tools", "/tmp/ark-deps"]

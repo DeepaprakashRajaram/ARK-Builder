@@ -1,0 +1,6 @@
+{
+  "bug": "A body that is not JSON raises inside the handler instead of answering 400.",
+  "expect_fail": [
+    "test_malformed_and_oversized_bodies"
+  ]
+}

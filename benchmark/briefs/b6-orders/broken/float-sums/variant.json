@@ -1,0 +1,6 @@
+{
+  "bug": "Totals are summed as floats, so large amounts lose cents.",
+  "expect_fail": [
+    "test_exact_decimal_sums"
+  ]
+}

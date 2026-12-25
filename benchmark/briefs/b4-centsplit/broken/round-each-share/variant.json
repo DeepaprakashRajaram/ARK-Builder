@@ -1,0 +1,4 @@
+{
+  "bug": "Each share is rounded on its own, so the parts can add up to more or less than the total (100 split three ways gives 99).",
+  "expect_fail": ["test_allocate_always_sums_to_total", "test_split_evenly"]
+}

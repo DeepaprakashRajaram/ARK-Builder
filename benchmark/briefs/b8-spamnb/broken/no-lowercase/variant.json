@@ -1,0 +1,7 @@
+{
+  "bug": "Words are not lower-cased, so FREE and free are different words.",
+  "expect_fail": [
+    "test_tokenize",
+    "test_proba_follows_the_formula_on_a_worked_example"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "bug": "A tie for top customer goes to the customer seen first, not the alphabetically first.",
+  "expect_fail": ["test_top_customer_tie_goes_alphabetically"]
+}

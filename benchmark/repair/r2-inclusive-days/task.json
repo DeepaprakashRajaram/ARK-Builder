@@ -1,0 +1,28 @@
+{
+  "goal": "Fix `days_in_range` in `src/calendarkit/span.py`: it must count both the start and the end day, and raise `ValueError` when `end` is before `start`, as its docstring says.",
+  "criteria": [
+    "days_in_range counts inclusively and rejects reversed ranges"
+  ],
+  "criterion_tests": {
+    "days_in_range counts inclusively and rejects reversed ranges": [
+      "tests/test_span.py::test_same_day_is_one",
+      "tests/test_span.py::test_january_is_31",
+      "tests/test_span.py::test_leap_february",
+      "tests/test_span.py::test_reversed_range_raises"
+    ]
+  },
+  "expected_tests": [
+    "tests/test_span.py::test_same_day_is_one",
+    "tests/test_span.py::test_january_is_31",
+    "tests/test_span.py::test_leap_february",
+    "tests/test_span.py::test_reversed_range_raises"
+  ],
+  "write_set": [
+    "src/calendarkit/span.py"
+  ],
+  "mark": "routine",
+  "uses_exact_in_ledger": true,
+  "has_automatic_tests": true,
+  "changes_shared_interface": false,
+  "is_refactor": false
+}

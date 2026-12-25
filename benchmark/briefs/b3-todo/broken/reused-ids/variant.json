@@ -1,0 +1,4 @@
+{
+  "bug": "The next ID is the highest existing ID plus one, so removing the newest task lets its ID be reused.",
+  "expect_fail": ["test_ids_never_reused"]
+}

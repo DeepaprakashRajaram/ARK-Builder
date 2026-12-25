@@ -1,0 +1,4 @@
+{
+  "bug": "Caret ranges ignore the 0.x rule: ^0.2.3 accepts 0.3.0 and ^0.0.3 accepts 0.1.0.",
+  "expect_fail": ["test_caret_zero_major"]
+}

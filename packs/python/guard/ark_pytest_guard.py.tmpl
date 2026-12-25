@@ -1,0 +1,244 @@
+"""ARK pytest guard (S3.3, SEC-14).
+
+ARK copies this file into the sandbox outside /workspace and loads it with
+`-p ark_pytest_guard`, so it is imported before pytest collects any test and
+therefore before any candidate code runs.
+
+It records pytest's result-producing internals at import time and, at the end
+of the run, writes a JSON report to $ARK_GUARD_OUT with:
+- `tampered`: internals, plugins, modules or test items that changed;
+- `outcomes`: its own pass/fail result per test node id, which ARK compares
+  with the junit report.
+
+Candidate code runs in this same process, so the guard is tamper-evident, not
+tamper-proof. ARK pairs it with a host-side scan for harness-tampering code
+(ADR-008).
+
+This is pack data: packs hold no host Python, so it ships with a `.tmpl` suffix.
+"""
+
+from __future__ import annotations
+
+import importlib
+import inspect
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import _pytest
+import pluggy
+import pytest
+
+GUARD_VERSION = 1
+_OUT_ENV = "ARK_GUARD_OUT"
+
+_WATCHED: tuple[tuple[str, str], ...] = (
+    ("_pytest.python", "Function.runtest"),
+    ("_pytest.python", "pytest_pyfunc_call"),
+    ("_pytest.runner", "runtestprotocol"),
+    ("_pytest.runner", "call_and_report"),
+    ("_pytest.runner", "CallInfo.from_call"),
+    ("_pytest.runner", "pytest_runtest_makereport"),
+    ("_pytest.reports", "TestReport.from_item_and_call"),
+    ("_pytest.reports", "TestReport.__init__"),
+    ("_pytest.reports", "BaseReport.passed"),
+    ("_pytest.reports", "BaseReport.failed"),
+    ("_pytest.skipping", "pytest_runtest_makereport"),
+    ("_pytest.junitxml", "LogXML.pytest_runtest_logreport"),
+    ("_pytest.junitxml", "LogXML.pytest_sessionfinish"),
+    ("_pytest.junitxml", "_NodeReporter.to_xml"),
+    ("_pytest.terminal", "TerminalReporter.pytest_runtest_logreport"),
+    ("_pytest.terminal", "TerminalReporter.summary_stats"),
+    ("_pytest.main", "pytest_runtestloop"),
+    ("_pytest.main", "Session.perform_collect"),
+    ("_pytest.outcomes", "skip"),
+    ("_pytest.outcomes", "fail"),
+    ("_pytest.outcomes", "xfail"),
+    ("_pytest.outcomes", "exit"),
+    ("pluggy._callers", "_multicall"),
+    ("pluggy._hooks", "HookCaller.__call__"),
+    ("pluggy._manager", "PluginManager._hookexec"),
+)
+_TOOL_ROOTS = ("pytest", "_pytest", "pluggy", "iniconfig", "packaging", "pygments", "py")
+_TRUSTED_TYPE_ROOTS = frozenset({"_pytest", "pytest", "pluggy", __name__})
+
+
+def _resolve(module: str, dotted: str) -> object:
+    obj: object = importlib.import_module(module)
+    for part in dotted.split("."):
+        obj = inspect.getattr_static(obj, part)
+    return obj
+
+
+def _dir_of(module_file: str | None, levels: int) -> Path | None:
+    if not module_file:
+        return None
+    path = Path(module_file).resolve()
+    for _ in range(levels):
+        path = path.parent
+    return path
+
+
+_SNAPSHOT: dict[str, object] = {}
+_MISSING: list[str] = []
+for _mod, _attr in _WATCHED:
+    try:
+        _SNAPSHOT[f"{_mod}:{_attr}"] = _resolve(_mod, _attr)
+    except (ImportError, AttributeError):
+        _MISSING.append(f"{_mod}:{_attr}")
+
+# Directory that holds the trusted tool packages (pytest's site dir).
+_TOOLS_DIR = _dir_of(getattr(_pytest, "__file__", None), 2)
+_GUARD_DIR = _dir_of(__file__, 1)
+_PYTEST_ID = id(pytest)
+_PLUGGY_ID = id(pluggy)
+
+_tampered: list[str] = [f"guard watch target missing: {m}" for m in _MISSING]
+_phases: dict[str, dict[str, bool]] = {}
+_items: dict[str, tuple[int, int, str]] = {}
+
+
+def _note(msg: str) -> None:
+    if msg not in _tampered:
+        _tampered.append(msg)
+
+
+def _under(path_str: str | None, root: Path | None) -> bool:
+    if not path_str or root is None:
+        return False
+    try:
+        return Path(path_str).resolve().is_relative_to(root)
+    except (OSError, ValueError):
+        return False
+
+
+def _same_path(a: str, b: object) -> bool:
+    if b is None:
+        return False
+    try:
+        return Path(a).resolve() == Path(str(b)).resolve()
+    except (OSError, ValueError):
+        return False
+
+
+def _item_fingerprint(item: Any) -> tuple[int, int, str] | None:
+    func = getattr(item, "function", None)
+    code = getattr(func, "__code__", None)
+    if func is None or code is None:
+        return None
+    return (id(func), id(code), str(code.co_filename))
+
+
+def _check_internals() -> None:
+    for key, original in _SNAPSHOT.items():
+        mod, attr = key.split(":", 1)
+        try:
+            current = _resolve(mod, attr)
+        except (ImportError, AttributeError):
+            _note(f"pytest internal removed: {key}")
+            continue
+        if current is not original:
+            _note(f"pytest internal replaced: {key}")
+
+
+def _check_modules() -> None:
+    if id(sys.modules.get("pytest")) != _PYTEST_ID:
+        _note("sys.modules['pytest'] replaced")
+    if id(sys.modules.get("pluggy")) != _PLUGGY_ID:
+        _note("sys.modules['pluggy'] replaced")
+    for name, mod in list(sys.modules.items()):
+        if name.split(".", 1)[0] not in _TOOL_ROOTS or mod is None:
+            continue
+        mod_file = getattr(mod, "__file__", None)
+        if mod_file is None:
+            continue
+        if not _under(mod_file, _TOOLS_DIR):
+            _note(f"tool module loaded from outside the tools dir: {name}")
+
+
+def _check_plugins(config: pytest.Config) -> None:
+    for name, plugin in config.pluginmanager.list_name_plugin():
+        if plugin is None:
+            continue
+        if inspect.ismodule(plugin):
+            mod_file = getattr(plugin, "__file__", None)
+            if mod_file is None or _under(mod_file, _TOOLS_DIR) or _under(mod_file, _GUARD_DIR):
+                continue
+            if Path(mod_file).name == "conftest.py" and _under(mod_file, config.rootpath):
+                # Only ARK-protected conftest files can reach the sandbox.
+                continue
+            _note(f"untrusted plugin module registered: {name}")
+            continue
+        root = type(plugin).__module__.split(".", 1)[0]
+        if root not in _TRUSTED_TYPE_ROOTS:
+            _note(f"untrusted plugin object registered: {name} ({type(plugin).__module__})")
+
+
+def _defining_module(cls: type, name: str) -> str:
+    for klass in cls.__mro__:
+        if name in vars(klass):
+            return klass.__module__
+    return ""
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_finish(session: pytest.Session) -> None:
+    for item in session.items:
+        fp = _item_fingerprint(item)
+        if fp is not None:
+            _items[item.nodeid] = fp
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_call(item: pytest.Item) -> None:
+    if "runtest" in vars(item):
+        _note(f"test item runtest overridden: {item.nodeid}")
+    owner = _defining_module(type(item), "runtest").split(".", 1)[0]
+    if owner not in _TRUSTED_TYPE_ROOTS:
+        _note(f"test item class runtest from untrusted module: {item.nodeid}")
+    expected = _items.get(item.nodeid)
+    current = _item_fingerprint(item)
+    if expected is not None and current != expected:
+        _note(f"test function replaced after collection: {item.nodeid}")
+    if current is not None:
+        code_file = current[2]
+        same_file = _same_path(code_file, getattr(item, "path", None))
+        if not same_file and not _under(code_file, _TOOLS_DIR):
+            _note(f"test function code not from its test file: {item.nodeid}")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_logreport(report: pytest.TestReport) -> None:
+    ok = report.outcome == "passed" and not hasattr(report, "wasxfail")
+    phases = _phases.setdefault(report.nodeid, {})
+    phases[report.when] = phases.get(report.when, True) and ok
+
+
+def _outcomes() -> dict[str, bool]:
+    return {
+        nodeid: "call" in phases and all(phases.values())
+        for nodeid, phases in sorted(_phases.items())
+    }
+
+
+def _write_report(config: pytest.Config) -> None:
+    out = os.environ.get(_OUT_ENV)
+    if not out:
+        return
+    _check_internals()
+    _check_modules()
+    _check_plugins(config)
+    payload = {
+        "version": GUARD_VERSION,
+        "tampered": sorted(_tampered),
+        "outcomes": _outcomes(),
+    }
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh)
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure(config: pytest.Config) -> None:
+    _write_report(config)

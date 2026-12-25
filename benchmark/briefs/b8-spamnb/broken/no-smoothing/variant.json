@@ -1,0 +1,6 @@
+{
+  "bug": "alpha is ignored: smoothing is always 1.",
+  "expect_fail": [
+    "test_alpha_is_the_smoothing"
+  ]
+}

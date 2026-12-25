@@ -1,0 +1,4 @@
+{
+  "bug": "Leftover cents go to the last parts instead of the parts with the largest remainders.",
+  "expect_fail": ["test_allocate_largest_remainder_not_last"]
+}

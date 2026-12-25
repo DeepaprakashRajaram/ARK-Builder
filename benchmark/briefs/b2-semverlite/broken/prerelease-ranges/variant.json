@@ -1,0 +1,4 @@
+{
+  "bug": "The prerelease rule is missing: 1.2.4-beta satisfies >=1.2.3 and 2.0.0-rc.1 satisfies ^1.2.3.",
+  "expect_fail": ["test_prerelease_only_matches_same_tuple"]
+}

@@ -1,0 +1,70 @@
+"""ARK's virtual display for a desktop app's tests (B10b). Written by ARK; do not edit.
+
+- `display()` gives the test a virtual X display (Xvfb, `$ARK_XVFB` in ARK's
+  sandbox); without `$ARK_XVFB` it uses your own screen.
+- In each test: `with display():`, make the window's root with `tk.Tk()`,
+  build the app on it, act through its widgets (`button.invoke()`,
+  `entry.insert(0, "x")`), call `root.update()`, assert on what the widgets
+  show (`label.cget("text")`), and `root.destroy()` in a `finally`.
+
+One display serves the whole test run: Tk keeps its connection to the display
+open after a window is destroyed, and X ends a process whose display goes
+away. So the display is never stopped under the test process; it stops by
+itself (`-terminate`) when the run's last connection closes.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import subprocess
+import time
+from collections.abc import Generator
+
+#: How long Xvfb may take to listen.
+START_TIMEOUT_S = 10.0
+_servers: list[tuple[int, subprocess.Popen[bytes]]] = []
+
+
+def _listening(number: int) -> bool:
+    try:
+        with open("/proc/net/unix", encoding="utf-8") as f:
+            return any(line.rstrip().endswith(f"/tmp/.X11-unix/X{number}") for line in f)
+    except OSError:
+        return False
+
+
+def _start(xvfb: str) -> str:
+    """The run's virtual display, started on first use (again, on a new number, if it ended)."""
+    if _servers and _servers[-1][1].poll() is None:
+        return f":{_servers[-1][0]}"
+    number = 100 + (os.getpid() + len(_servers)) % 800
+    args = [xvfb, f":{number}", "-screen", "0", "1280x800x24", "-nolisten", "tcp", "-terminate"]
+    if os.environ.get("ARK_XKB"):
+        args += ["-xkbdir", os.environ["ARK_XKB"]]
+    server = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    _servers.append((number, server))
+    deadline = time.monotonic() + START_TIMEOUT_S
+    while not _listening(number):
+        assert server.poll() is None, "the virtual display (Xvfb) did not start"
+        assert time.monotonic() < deadline, "the virtual display (Xvfb) did not listen"
+        time.sleep(0.05)
+    return f":{number}"
+
+
+@contextlib.contextmanager
+def display() -> Generator[str]:
+    """A display for the test: its name is in `$DISPLAY` until the block ends."""
+    xvfb = os.environ.get("ARK_XVFB")
+    if not xvfb:
+        yield os.environ.get("DISPLAY", "")
+        return
+    before = os.environ.get("DISPLAY")
+    os.environ["DISPLAY"] = _start(xvfb)
+    try:
+        yield os.environ["DISPLAY"]
+    finally:
+        if before is None:
+            os.environ.pop("DISPLAY", None)
+        else:
+            os.environ["DISPLAY"] = before

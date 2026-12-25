@@ -1,0 +1,9 @@
+[
+  {"dir": "research-brief", "summary": "ARK's research method: five questions, sourced and dated answers, feasibility verdict.", "stages": ["research"], "stacks": ["any"]},
+  {"dir": "write-spec", "summary": "ARK's spec method: numbered, testable acceptance criteria, each with a check method.", "stages": ["spec"], "stacks": ["any"]},
+  {"dir": "choose-architecture", "summary": "ARK's design method: two or three options, simplest included, compared on fixed points.", "stages": ["design"], "stacks": ["any"]},
+  {"dir": "critique-design", "summary": "ARK's design review: what would make the design fail, as blockers or notes.", "stages": ["review"], "stacks": ["any"]},
+  {"dir": "plan-tasks", "summary": "ARK's planning method: small ordered tasks, interfaces, write-sets, worker instructions, skill choice.", "stages": ["plan"], "stacks": ["any"]},
+  {"dir": "write-acceptance-tests", "summary": "Write ARK acceptance tests: fail first, planned interfaces only, deterministic and offline.", "stages": ["tests"], "stacks": ["any"]},
+  {"dir": "review-failure", "summary": "Lead's failure review: find the root cause, write complete new instructions, no code.", "stages": ["build"], "stacks": ["any"]}
+]

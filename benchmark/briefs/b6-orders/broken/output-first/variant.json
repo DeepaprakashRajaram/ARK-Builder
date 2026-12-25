@@ -1,0 +1,8 @@
+{
+  "bug": "OUTPUT is emptied before the input is read, so a failed run destroys the old output.",
+  "expect_fail": [
+    "test_an_unreadable_input_exits_2_and_creates_nothing",
+    "test_a_failed_run_leaves_the_old_output_untouched",
+    "test_a_wrong_header_exits_2"
+  ]
+}

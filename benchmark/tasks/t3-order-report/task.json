@@ -1,0 +1,17 @@
+{
+  "title": "Add an order summary report",
+  "routing": "worker",
+  "routing_reason": "One new file; everything it uses from other files is in the ledger with exact signatures.",
+  "write_set": ["src/shop/report.py"],
+  "provides": [
+    "shop.report.Summary(order_count: int, paid_cents: int, refunded_cents: int, pending_count: int, top_customer: str | None)",
+    "shop.report.summarize(orders: Iterable[Order]) -> Summary",
+    "shop.report.render(summary: Summary) -> str"
+  ],
+  "uses": [
+    "shop.models.Order(id: str, customer: str, items: tuple[LineItem, ...], status: Literal['paid', 'refunded', 'pending'])",
+    "shop.models.Order.total_cents -> int (property)",
+    "shop.models.LineItem(sku: str, qty: int, unit_cents: int)",
+    "shop.money.format_cents(cents: int) -> str"
+  ]
+}

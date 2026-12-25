@@ -1,0 +1,7 @@
+{
+  "bug": "Findings are printed but the exit code is 0, so a CI step never fails.",
+  "expect_fail": [
+    "test_each_kind_is_found_with_file_line_and_kind",
+    "test_binary_files_are_skipped_and_bad_utf8_never_crashes"
+  ]
+}

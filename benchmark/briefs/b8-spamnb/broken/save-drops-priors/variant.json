@@ -1,0 +1,6 @@
+{
+  "bug": "A loaded model forgets the class priors, so its probabilities change.",
+  "expect_fail": [
+    "test_save_and_load_give_exactly_the_same_probabilities"
+  ]
+}

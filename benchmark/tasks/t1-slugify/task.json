@@ -1,0 +1,8 @@
+{
+  "title": "Add slugify to textkit.strings",
+  "routing": "worker",
+  "routing_reason": "Single file and self-contained: it uses nothing from other tasks, so the ledger has nothing it needs.",
+  "write_set": ["src/textkit/strings.py"],
+  "provides": ["textkit.strings.slugify(title: str, max_len: int = 50) -> str"],
+  "uses": []
+}

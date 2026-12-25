@@ -1,0 +1,75 @@
+schema_version = 1
+id = "terraform"
+name = "Terraform/HCL on OpenTofu 1.13 (validate, fmt, tofu test against mocked providers)"
+language = "terraform"
+image_digest = "docker.io/sbx/shell@sha256:6712f66ef26d2a18c6bdd3017ea4f3bd0acd59b24917b0384315fa148d6e8c24"
+
+# Project kinds this pack builds (FR-04). The intake scope check reads these.
+[project.kinds]
+infrastructure = "infrastructure code (checked offline, never deployed)"
+
+# B9d: OpenTofu from its GitHub releases and HashiCorp's providers from
+# releases.hashicorp.com, each pinned by the vendor's published SHA256SUMS.
+# The providers form a filesystem mirror; OpenTofu never downloads anything.
+[[toolchains]]
+name = "tofu"
+url = "https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.tar.gz"
+sha256 = "a3abfbe70027d0fe860b3c47d8fb4cdc7c306a74cc7ffaf1761cd7a99234088f"
+guest_dir = "/tmp/ark-tofu"
+strip = 0
+
+[[toolchains]]
+name = "provider-aws"
+url = "https://releases.hashicorp.com/terraform-provider-aws/6.75.0/terraform-provider-aws_6.75.0_linux_amd64.zip"
+sha256 = "6b59582cebdf72fbd59bb5d857c2e6c9e1621d3e6aac0ebd74ec86616de80c6a"
+guest_dir = "/tmp/ark-tofu-mirror/registry.opentofu.org/hashicorp/aws/6.75.0/linux_amd64"
+strip = 0
+
+[[toolchains]]
+name = "provider-random"
+url = "https://releases.hashicorp.com/terraform-provider-random/3.9.1/terraform-provider-random_3.9.1_linux_amd64.zip"
+sha256 = "60b4f8a8ef18f52bf8e19215229dae408bee732825964092db7c989fd2de4097"
+guest_dir = "/tmp/ark-tofu-mirror/registry.opentofu.org/hashicorp/random/3.9.1/linux_amd64"
+strip = 0
+
+# Every command runs offline, with OpenTofu's settings, data and home in /tmp.
+# The install step writes the CLI config: providers come from the mirror only.
+[commands]
+install = ["env", "HOME=/tmp/ark-tofu-home", "TF_CLI_CONFIG_FILE=/tmp/ark-tofu/tofurc", "TF_DATA_DIR=/tmp/ark-tofu-data", "TF_IN_AUTOMATION=1", "TF_INPUT=0", "CHECKPOINT_DISABLE=1", "PATH=/tmp/ark-tofu:/usr/bin:/bin", "sh", "-c", '''printf 'provider_installation {\n  filesystem_mirror {\n    path = "/tmp/ark-tofu-mirror"\n  }\n  direct {\n    exclude = ["*/*"]\n  }\n}\n' > /tmp/ark-tofu/tofurc && tofu version''']
+build = ["env", "HOME=/tmp/ark-tofu-home", "TF_CLI_CONFIG_FILE=/tmp/ark-tofu/tofurc", "TF_DATA_DIR=/tmp/ark-tofu-data", "TF_IN_AUTOMATION=1", "TF_INPUT=0", "CHECKPOINT_DISABLE=1", "PATH=/tmp/ark-tofu:/usr/bin:/bin", "tofu", "init", "-input=false", "-backend=false", "-no-color"]
+lint = ["env", "HOME=/tmp/ark-tofu-home", "TF_CLI_CONFIG_FILE=/tmp/ark-tofu/tofurc", "TF_DATA_DIR=/tmp/ark-tofu-data", "TF_IN_AUTOMATION=1", "TF_INPUT=0", "CHECKPOINT_DISABLE=1", "PATH=/tmp/ark-tofu:/usr/bin:/bin", "tofu", "fmt", "-check", "-recursive", "-diff", "-no-color"]
+# Every module folder is initialised and validated on its own, then the root,
+# which validates the tests too.
+type_check = ["env", "HOME=/tmp/ark-tofu-home", "TF_CLI_CONFIG_FILE=/tmp/ark-tofu/tofurc", "TF_DATA_DIR=/tmp/ark-tofu-data", "TF_IN_AUTOMATION=1", "TF_INPUT=0", "CHECKPOINT_DISABLE=1", "PATH=/tmp/ark-tofu:/usr/bin:/bin", "sh", "-c", '''code=0; for d in $(find src -name '*.tf' -exec dirname {} \; | sort -u); do echo "== $d"; export TF_DATA_DIR="/tmp/ark-tofu-data/$d"; tofu -chdir="$d" init -input=false -backend=false -no-color > /tmp/ark-tofu-init.log 2>&1 || { cat /tmp/ark-tofu-init.log; code=1; continue; }; tofu -chdir="$d" validate -no-color || code=1; done; echo "== ."; export TF_DATA_DIR=/tmp/ark-tofu-data; tofu validate -no-color || code=1; exit $code''']
+# ARK adds the flags and the output file (see the verifier).
+test = ["env", "HOME=/tmp/ark-tofu-home", "TF_CLI_CONFIG_FILE=/tmp/ark-tofu/tofurc", "TF_DATA_DIR=/tmp/ark-tofu-data", "TF_IN_AUTOMATION=1", "TF_INPUT=0", "CHECKPOINT_DISABLE=1", "PATH=/tmp/ark-tofu:/usr/bin:/bin", "tofu"]
+
+# The handover README's commands for the user's machine (B3).
+[handover.commands]
+Init = "tofu init"
+Test = "tofu test"
+Lint = "tofu fmt -check -recursive"
+Validate = "tofu -chdir=src/<module> init -backend=false && tofu -chdir=src/<module> validate"
+
+[formats]
+test_result = "tofu_test_json"
+lint_result = "tofu_fmt"
+type_check_result = "tofu_validate"
+
+[network]
+registry_domains = []
+
+[boundaries]
+check = "tofu_modules"
+source_roots = ["src"]
+
+[template]
+dir = "template"
+strip_suffix = ".tmpl"
+
+[ledger]
+extractor = "tofu_interface"
+extensions = [".tf"]
+
+[guidance]
+file = "guidance.md"

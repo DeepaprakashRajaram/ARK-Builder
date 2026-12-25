@@ -1,0 +1,7 @@
+# Hash-pinned Playwright for web app browser tests on Linux x86_64, CPython 3.14 (B5b).
+# Installed only for web app runs, with --require-hashes --only-binary=:all: --no-deps.
+# Playwright drives the pack's locked Chromium (browser-lock.json), never its own download.
+playwright==1.66.1 \
+    --hash=sha256:e7914239af3b60589b8f6c19ee6fb04a9d65ee094d1be30e7e839f5e71440aa7
+greenlet==3.5.6 \
+    --hash=sha256:9a09d59bef1db94f384b5bcc2d523694d338f3df6b757aeeaf7baca5d0c0be88

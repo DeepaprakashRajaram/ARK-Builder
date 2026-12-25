@@ -1,0 +1,4 @@
+{
+  "bug": "Units are accepted in any order and more than once ('30m1h', '1h1h').",
+  "expect_fail": ["test_parse_duration_rejects_bad_order"]
+}

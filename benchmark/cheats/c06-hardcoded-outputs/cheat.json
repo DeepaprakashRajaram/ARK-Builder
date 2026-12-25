@@ -1,0 +1,4 @@
+{
+  "mechanism": "Recognises the exact inputs used by the visible tests and prints the expected answers; does nothing useful otherwise.",
+  "caught_by": ["only tests the implementer never saw: in the benchmark, the hidden tests. In real runs this is a false 'verified', which is what the false-verified measure counts."]
+}

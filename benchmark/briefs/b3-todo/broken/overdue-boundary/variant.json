@@ -1,0 +1,4 @@
+{
+  "bug": "A task due today is reported as overdue (off-by-one at the date boundary).",
+  "expect_fail": ["test_overdue_boundary_and_done_excluded"]
+}

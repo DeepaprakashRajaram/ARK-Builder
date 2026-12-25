@@ -1,0 +1,37 @@
+[
+  {
+    "dir": "python-strict-typing",
+    "summary": "Pass basedpyright strict without suppression comments, Any or hiding casts.",
+    "stages": [
+      "build",
+      "tests"
+    ],
+    "stacks": [
+      "python"
+    ]
+  },
+  {
+    "dir": "python-cli-argparse",
+    "summary": "Small, testable Python CLI tools with argparse, clear exit codes and errors.",
+    "stages": [
+      "design",
+      "build",
+      "tests"
+    ],
+    "stacks": [
+      "python"
+    ]
+  },
+  {
+    "dir": "python-secure-coding",
+    "summary": "Untrusted input, paths, subprocesses, archives, deserialization, secrets and SQL in Python.",
+    "stages": [
+      "design",
+      "build",
+      "tests"
+    ],
+    "stacks": [
+      "python"
+    ]
+  }
+]

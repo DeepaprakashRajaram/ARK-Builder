@@ -1,0 +1,6 @@
+{
+  "bug": "No answer sends X-Content-Type-Options: nosniff.",
+  "expect_fail": [
+    "test_unknown_paths_and_every_answer_sends_nosniff"
+  ]
+}

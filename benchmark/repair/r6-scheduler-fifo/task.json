@@ -1,0 +1,31 @@
+{
+  "goal": "Fix `Scheduler` in `src/jobs/scheduler.py` so it keeps its documented ordering contract: lowest priority number first, first-in-first-out among equal priorities (whatever the job names), and `pop` on an empty scheduler raises `IndexError`.",
+  "criteria": [
+    "Scheduler keeps its ordering contract"
+  ],
+  "criterion_tests": {
+    "Scheduler keeps its ordering contract": [
+      "tests/test_scheduler.py::test_lower_number_first",
+      "tests/test_scheduler.py::test_equal_priorities_are_fifo",
+      "tests/test_scheduler.py::test_interleaved_push_and_pop",
+      "tests/test_scheduler.py::test_empty_pop_raises",
+      "tests/test_scheduler.py::test_len_counts_waiting_jobs"
+    ]
+  },
+  "expected_tests": [
+    "tests/test_scheduler.py::test_lower_number_first",
+    "tests/test_scheduler.py::test_equal_priorities_are_fifo",
+    "tests/test_scheduler.py::test_interleaved_push_and_pop",
+    "tests/test_scheduler.py::test_empty_pop_raises",
+    "tests/test_scheduler.py::test_len_counts_waiting_jobs"
+  ],
+  "write_set": [
+    "src/jobs/scheduler.py"
+  ],
+  "mark": "hard",
+  "mark_reason": "other modules depend on this ordering contract",
+  "uses_exact_in_ledger": true,
+  "has_automatic_tests": true,
+  "changes_shared_interface": false,
+  "is_refactor": false
+}

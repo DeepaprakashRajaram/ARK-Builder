@@ -1,0 +1,1 @@
+I want a small command-line tool in Python that turns a CSV file into a Markdown table. It reads a file or standard input, keeps the header row, lets me pick which columns to keep and in what order, and can align numeric columns to the right. It should handle quoted fields with commas and newlines inside them. Standard library only if possible.

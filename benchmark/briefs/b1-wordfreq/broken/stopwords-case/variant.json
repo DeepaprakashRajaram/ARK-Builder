@@ -1,0 +1,4 @@
+{
+  "bug": "Stopwords are not lower-cased, so 'THE' in the stopwords file does not remove 'the' in the default case-insensitive mode.",
+  "expect_fail": ["test_stopwords_file_case_insensitive"]
+}

@@ -1,0 +1,4 @@
+# Node for the TypeScript pack (B4, ADR-028): the same hash-pinned wheel the Python pack uses.
+# Installed strictly with --require-hashes --only-binary=:all: --no-deps, offline.
+nodejs-wheel-binaries==24.19.0 \
+    --hash=sha256:4196a947bcc883f2003ab101762d729f3e99b5e86b75bd09151563403e2eceb8

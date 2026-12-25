@@ -1,0 +1,20 @@
+{
+  "title": "Replace inventory row dicts with an Item type",
+  "routing": "lead",
+  "routing_reason": "Changes an interface that other modules use (storage.load and storage.save are called by cli and reports).",
+  "write_set": [
+    "src/inventory/models.py",
+    "src/inventory/storage.py",
+    "src/inventory/reports.py",
+    "src/inventory/cli.py"
+  ],
+  "provides": [
+    "inventory.models.Item(sku: str, name: str, qty: int, price_cents: int)",
+    "inventory.models.Item.value_cents -> int (property)",
+    "inventory.storage.load(path: str) -> list[Item]",
+    "inventory.storage.save(path: str, items: Sequence[Item]) -> None",
+    "inventory.reports.low_stock(items: Iterable[Item], threshold: int = 5) -> list[str]",
+    "inventory.reports.stock_value_cents(items: Iterable[Item]) -> int"
+  ],
+  "uses": []
+}

@@ -1,0 +1,145 @@
+schema_version = 1
+id = "python"
+name = "Python 3.13+ (src layout, Ruff, basedpyright strict, pytest)"
+image_digest = "docker.io/sbx/shell@sha256:6712f66ef26d2a18c6bdd3017ea4f3bd0acd59b24917b0384315fa148d6e8c24"
+
+# Project kinds this pack builds (FR-04). The intake scope check reads these.
+[project.kinds]
+cli = "command-line tool"
+library = "library"
+data_pipeline = "data pipeline"
+security_tool = "security tool (defensive)"
+http_api = "HTTP API"
+web_app = "web app"
+mobile_app = "mobile app (an installable web app)"
+desktop_app = "desktop app (Tk)"
+ml_model = "machine learning model (CPU)"
+
+# Design vetting (S4.3): the chosen packages are checked against PyPI and OSV
+# before the direction gate. The project targets this Python; a package whose
+# requires_python excludes it, or a standard-library module it has removed, is
+# sent back to the design session.
+[vetting]
+target_python = "3.13"
+stale_after_months = 24
+
+# Module -> the Python version that removed it (PEP 594, PEP 632, and others).
+[vetting.removed_modules]
+asynchat = "3.12"
+asyncore = "3.12"
+distutils = "3.12"
+imp = "3.12"
+smtpd = "3.12"
+aifc = "3.13"
+audioop = "3.13"
+cgi = "3.13"
+cgitb = "3.13"
+chunk = "3.13"
+crypt = "3.13"
+imghdr = "3.13"
+lib2to3 = "3.13"
+mailcap = "3.13"
+msilib = "3.13"
+nis = "3.13"
+nntplib = "3.13"
+ossaudiodev = "3.13"
+pipes = "3.13"
+sndhdr = "3.13"
+spwd = "3.13"
+sunau = "3.13"
+telnetlib = "3.13"
+uu = "3.13"
+xdrlib = "3.13"
+
+[tools]
+requirements = "tools-requirements.txt"
+guest_dir = "/tmp/ark-tools"
+guest_requirements = "/tmp/ark-tools-requirements.txt"
+guest_wheels_dir = "/tmp/ark-wheels"
+# Top-level module names a candidate may not define (at the workspace root or in a
+# source root), because they would shadow ARK's tools. Standard-library names are
+# always reserved as well (S3.3).
+reserved_modules = ["pytest", "_pytest", "py", "pluggy", "iniconfig", "packaging", "pygments", "ruff", "basedpyright", "nodejs_wheel", "pip", "setuptools", "pkg_resources", "_distutils_hack", "wheel"]
+
+# The built project's own third-party packages (B1, ADR-026). ARK resolves the plan's
+# packages once with `resolve` in an install-only network window (registry_domains
+# only; wheels only, so no package code runs), locks every wheel by SHA-256 in
+# `lockfile`, fetches them on the host, and installs them offline with `install`
+# into `guest_dir`, outside /workspace and after ARK's tools on every path.
+[packages]
+lockfile = "requirements.lock"
+guest_dir = "/tmp/ark-deps"
+guest_wheels_dir = "/tmp/ark-pkgs"
+guest_requirements = "/tmp/ark-requirements.in"
+guest_report = "/tmp/ark-report.json"
+resolve = ["python3", "-P", "-m", "pip", "install", "--dry-run", "--ignore-installed", "--only-binary=:all:", "--quiet", "--disable-pip-version-check", "--report", "/tmp/ark-report.json", "-r", "/tmp/ark-requirements.in"]
+install = ["python3", "-P", "-m", "pip", "install", "--no-index", "--find-links", "/tmp/ark-pkgs", "--require-hashes", "--only-binary=:all:", "--no-deps", "--disable-pip-version-check", "--target", "/tmp/ark-deps", "-r", "/workspace/requirements.lock"]
+
+# ARK-owned pytest plugin, delivered outside /workspace and loaded with `-p` (S3.3).
+[guard]
+file = "guard/ark_pytest_guard.py.tmpl"
+module = "ark_pytest_guard"
+guest_dir = "/tmp/ark-guard"
+
+[commands]
+# Every python3 call uses -P so the working directory (/workspace) is never put on
+# sys.path, and ARK's tool paths always come before /workspace paths (S3.3).
+# ARK's installer, beside the wheels: pip's --no-index --require-hashes --only-binary
+# --no-deps --target, without pip's start-up. It checks every hash first.
+install = ["python3", "-P", "-I", "/tmp/ark-wheels/ark_install.py", "/tmp/ark-tools-requirements.txt", "/tmp/ark-wheels", "/tmp/ark-tools"]
+build = ["python3", "-P", "-m", "compileall", "-q", "src"]
+lint = ["env", "PYTHONPATH=/tmp/ark-tools", "python3", "-P", "-m", "ruff", "check", "src", "tests"]
+type_check = ["env", "PYTHONPATH=/tmp/ark-tools", "python3", "-P", "-m", "basedpyright"]
+test = ["env", "PYTHONPATH=/tmp/ark-tools:/tmp/ark-guard:/tmp/ark-deps:/workspace/src", "python3", "-P", "-m", "pytest", "-q"]
+
+# B3: what the handover README tells the user to run on their own machine. ARK checks
+# the same steps with `commands` above in a clean sandbox before the handover.
+[handover.commands]
+"Install (in a virtual environment)" = "python -m pip install -e ."
+"Install the check tools" = "python -m pip install -r requirements-dev.txt"
+Test = "python -m pytest -q"
+Lint = "python -m ruff check src tests"
+"Type check" = "python -m basedpyright"
+
+[formats]
+test_result = "pytest_stdout"
+lint_result = "ruff_text"
+type_check_result = "basedpyright_text"
+
+# registry_domains applies to PROJECT dependencies only; ARK's verification tools
+# install 100% offline from the host-cached hash-checked wheelhouse (.ark/wheelhouse/).
+[network]
+registry_domains = ["pypi.org", "files.pythonhosted.org"]
+
+[boundaries]
+check = "ast_imports"
+source_roots = ["src"]
+
+[template]
+dir = "template"
+strip_suffix = ".tmpl"
+
+[ledger]
+extractor = "python_ast"
+extensions = [".py"]
+
+[guidance]
+file = "guidance.md"
+
+# Web app browser tests (B5b): Debian's headless Chromium with every library it
+# needs, pinned by SHA-256 (tools/lock_browser.py), and the Playwright driver.
+# Delivered offline only for web app runs; tests launch it from $ARK_BROWSER.
+[browser]
+lock = "browser-lock.json"
+# axe-core, for the accessibility check every page gets.
+assets = "browser-assets-lock.json"
+# Written into tests/acceptance/ at scaffold: launch() and check_page().
+helper = "web/ark_web.py.tmpl"
+requirements = "browser-requirements.txt"
+
+# B10b: a desktop app's tests run its Tk window on a virtual display: Debian's
+# Tk and Xvfb, pinned by SHA-256 and unpacked offline (tools/lock_browser.py).
+[desktop]
+lock = "desktop-lock.json"
+# Written into tests/acceptance/ at scaffold: display().
+helper = "desktop/ark_desktop.py.tmpl"

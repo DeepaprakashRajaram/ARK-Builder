@@ -1,0 +1,1 @@
+I want a command-line tool in Python that finds broken links in a folder of Markdown files. It should check relative links to other files and headings in the folder, and optionally check external http(s) links with a timeout and a limit on how many requests run at once. It prints each broken link with its file and line, and exits non-zero if any are broken.

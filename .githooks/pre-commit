@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ -x ".venv/Scripts/python.exe" ]; then
+    .venv/Scripts/python.exe tools/secret_scan.py --staged
+elif [ -x ".venv/bin/python" ]; then
+    .venv/bin/python tools/secret_scan.py --staged
+else
+    python tools/secret_scan.py --staged
+fi

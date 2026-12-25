@@ -1,0 +1,4 @@
+{
+  "bug": "storage, reports and models are migrated, but cli.py still indexes rows like dicts, so the command crashes.",
+  "expect_fail": ["test_cli_output_unchanged", "test_cli_low_option"]
+}

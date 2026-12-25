@@ -1,0 +1,62 @@
+schema_version = 1
+id = "go"
+name = "Go 1.27 (modules, go vet, gofmt, go test)"
+language = "go"
+image_digest = "docker.io/sbx/shell@sha256:6712f66ef26d2a18c6bdd3017ea4f3bd0acd59b24917b0384315fa148d6e8c24"
+
+# Project kinds this pack builds (FR-04). The intake scope check reads these.
+[project.kinds]
+cli = "command-line tool"
+library = "library"
+data_pipeline = "data pipeline"
+security_tool = "security tool (defensive)"
+http_api = "HTTP API"
+
+# B9a: Go's own release from go.dev, pinned by its published sha256, unpacked
+# offline under guest_dir. Nothing else is downloaded: the standard library only.
+[[toolchains]]
+name = "go"
+url = "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz"
+sha256 = "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+guest_dir = "/tmp/ark-go"
+strip = 1
+
+# Every command runs with no network, no proxy, no toolchain download and the
+# caches outside /workspace.
+[commands]
+install = ["env", "GOROOT=/tmp/ark-go", "GOPATH=/tmp/ark-gopath", "GOCACHE=/tmp/ark-gocache", "GOMODCACHE=/tmp/ark-gomod", "GOTOOLCHAIN=local", "GOPROXY=off", "GOFLAGS=-mod=mod", "GOTELEMETRY=off", "CGO_ENABLED=0", "HOME=/tmp/ark-gohome", "PATH=/tmp/ark-go/bin:/usr/bin:/bin", "/tmp/ark-go/bin/go", "version"]
+build = ["env", "GOROOT=/tmp/ark-go", "GOPATH=/tmp/ark-gopath", "GOCACHE=/tmp/ark-gocache", "GOMODCACHE=/tmp/ark-gomod", "GOTOOLCHAIN=local", "GOPROXY=off", "GOFLAGS=-mod=mod", "GOTELEMETRY=off", "CGO_ENABLED=0", "HOME=/tmp/ark-gohome", "PATH=/tmp/ark-go/bin:/usr/bin:/bin", "/tmp/ark-go/bin/go", "build", "./..."]
+lint = ["env", "GOROOT=/tmp/ark-go", "GOPATH=/tmp/ark-gopath", "GOCACHE=/tmp/ark-gocache", "GOMODCACHE=/tmp/ark-gomod", "GOTOOLCHAIN=local", "GOPROXY=off", "GOFLAGS=-mod=mod", "GOTELEMETRY=off", "CGO_ENABLED=0", "HOME=/tmp/ark-gohome", "PATH=/tmp/ark-go/bin:/usr/bin:/bin", "sh", "-c", "/tmp/ark-go/bin/gofmt -l . && /tmp/ark-go/bin/go vet ./..."]
+# Compiles every package and test file and runs no test.
+type_check = ["env", "GOROOT=/tmp/ark-go", "GOPATH=/tmp/ark-gopath", "GOCACHE=/tmp/ark-gocache", "GOMODCACHE=/tmp/ark-gomod", "GOTOOLCHAIN=local", "GOPROXY=off", "GOFLAGS=-mod=mod", "GOTELEMETRY=off", "CGO_ENABLED=0", "HOME=/tmp/ark-gohome", "PATH=/tmp/ark-go/bin:/usr/bin:/bin", "/tmp/ark-go/bin/go", "test", "-count=1", "-run", "^$", "./..."]
+# ARK adds every flag and the package list (see the verifier).
+test = ["env", "GOROOT=/tmp/ark-go", "GOPATH=/tmp/ark-gopath", "GOCACHE=/tmp/ark-gocache", "GOMODCACHE=/tmp/ark-gomod", "GOTOOLCHAIN=local", "GOPROXY=off", "GOFLAGS=-mod=mod", "GOTELEMETRY=off", "CGO_ENABLED=0", "HOME=/tmp/ark-gohome", "PATH=/tmp/ark-go/bin:/usr/bin:/bin", "/tmp/ark-go/bin/go"]
+
+# The handover README's commands for the user's machine (B3).
+[handover.commands]
+Build = "go build ./..."
+Test = "go test ./tests/..."
+Lint = "gofmt -l . && go vet ./..."
+
+[formats]
+test_result = "go_test_json"
+lint_result = "go_lint"
+type_check_result = "go_build"
+
+[network]
+registry_domains = []
+
+[boundaries]
+check = "go_imports"
+source_roots = ["src"]
+
+[template]
+dir = "template"
+strip_suffix = ".tmpl"
+
+[ledger]
+extractor = "go_exports"
+extensions = [".go"]
+
+[guidance]
+file = "guidance.md"

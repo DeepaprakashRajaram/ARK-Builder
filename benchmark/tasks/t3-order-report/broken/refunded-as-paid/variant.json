@@ -1,0 +1,4 @@
+{
+  "bug": "Refunded orders are added to the paid total as well as the refunded total.",
+  "expect_fail": ["test_summarize_totals", "test_refunded_not_counted_as_paid"]
+}

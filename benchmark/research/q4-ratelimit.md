@@ -1,0 +1,1 @@
+I want a small Python library with a token-bucket rate limiter: a bucket has a capacity and a refill rate, and `acquire(n)` either takes n tokens or tells me how long to wait. It must be safe to use from several threads, and it should be testable without real sleeping, by passing in a clock.

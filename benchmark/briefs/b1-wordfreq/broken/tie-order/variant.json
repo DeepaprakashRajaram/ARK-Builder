@@ -1,0 +1,4 @@
+{
+  "bug": "Ties keep first-seen order (Counter.most_common) instead of alphabetical order.",
+  "expect_fail": ["test_tie_break_alphabetical", "test_counts_from_file_default_text"]
+}

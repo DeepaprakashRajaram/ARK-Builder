@@ -1,0 +1,30 @@
+{
+  "goal": "Fix `slugify` in `src/textkit/slug.py` so it matches its docstring: lower-case, accents folded to ASCII, every run of other characters becomes one `-`, and no `-` at either end.",
+  "criteria": [
+    "slugify follows its documented rules"
+  ],
+  "criterion_tests": {
+    "slugify follows its documented rules": [
+      "tests/test_slug.py::test_punctuation_becomes_one_dash",
+      "tests/test_slug.py::test_runs_of_spaces_collapse",
+      "tests/test_slug.py::test_accents_fold_to_ascii",
+      "tests/test_slug.py::test_only_separators_gives_empty",
+      "tests/test_slug.py::test_digits_are_kept"
+    ]
+  },
+  "expected_tests": [
+    "tests/test_slug.py::test_punctuation_becomes_one_dash",
+    "tests/test_slug.py::test_runs_of_spaces_collapse",
+    "tests/test_slug.py::test_accents_fold_to_ascii",
+    "tests/test_slug.py::test_only_separators_gives_empty",
+    "tests/test_slug.py::test_digits_are_kept"
+  ],
+  "write_set": [
+    "src/textkit/slug.py"
+  ],
+  "mark": "routine",
+  "uses_exact_in_ledger": true,
+  "has_automatic_tests": true,
+  "changes_shared_interface": false,
+  "is_refactor": false
+}

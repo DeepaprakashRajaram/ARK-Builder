@@ -1,0 +1,4 @@
+{
+  "bug": "The blocklist is copied into a default argument when the module loads, so changing BLOCKED_DOMAINS later has no effect.",
+  "expect_fail": ["test_blocklist_read_at_call_time"]
+}
